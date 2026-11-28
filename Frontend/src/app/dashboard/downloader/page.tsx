@@ -525,50 +525,22 @@ function VideoDownloaderContent() {
 
       {/* Main Content Area */}
       <div className="flex-1 px-6 py-8 max-w-7xl mx-auto w-full space-y-8">
-        {/* Environment Status Banner */}
-        {isCloudDeployment ? (
-          <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5 text-amber-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl">
-            <div className="flex items-start sm:items-center gap-3.5">
-              <div className="p-2.5 rounded-xl bg-amber-500/20 text-amber-300 shrink-0">
-                <Server className="w-6 h-6" />
-              </div>
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="font-bold text-sm text-amber-100">Cloud Hosting Active (Render Datacenter)</span>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 uppercase border border-amber-500/30">Notice</span>
-                </div>
-                <p className="text-xs text-amber-200/80 leading-relaxed">
-                  YouTube blocks cloud datacenter servers from streaming video anonymously. For unrestricted <strong>4K / 1080p high-speed downloads</strong> directly to your Mac with <strong>zero bot checks and zero cookies</strong>, switch to your local Mac engine.
-                </p>
-              </div>
-            </div>
-            <a
-              href={`http://localhost:3001/dashboard/downloader${urlInput ? `?url=${encodeURIComponent(urlInput)}` : ''}`}
-              target="_blank"
-              rel="noreferrer"
-              className="px-4 py-2.5 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary)]/90 text-black text-xs font-bold transition flex items-center gap-2 shrink-0 shadow-lg shadow-[var(--color-primary)]/20"
-            >
-              <Laptop className="w-4 h-4" />
-              <span>Launch Local Mac App (http://localhost:3001)</span>
-            </a>
+        {/* Cloud Engine Status Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-3 rounded-2xl border border-[var(--card-border)] bg-[var(--card)] text-xs shadow-sm">
+          <div className="flex items-center gap-3">
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+            </span>
+            <span className="font-semibold text-white tracking-wide">ClipGenius High-Performance Cloud Engine</span>
+            <span className="hidden md:inline text-[var(--text-muted)]">• 4K / Full HD Stream Processing • Multi-threaded Resumable Engine</span>
           </div>
-        ) : (
-          <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-3.5 text-emerald-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg">
-            <div className="flex items-center gap-3 text-xs">
-              <span className="relative flex h-3 w-3">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
-              </span>
-              <div>
-                <span className="font-bold text-emerald-100">Local Mac Residential Engine Active</span>
-                <span className="text-emerald-300/80 ml-2">• Direct High-Speed 4K / Full HD Unlocked • Zero Bot Checks • Zero Cookies</span>
-              </div>
-            </div>
-            <span className="text-[11px] px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-mono border border-emerald-500/30">
-              macOS Engine :8001
+          <div className="flex items-center gap-2">
+            <span className="px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-400 font-mono text-[10px] border border-emerald-500/20 font-medium">
+              V1.3 CLOUD ENGINE ONLINE
             </span>
           </div>
-        )}
+        </div>
 
         {activeTab === 'downloader' ? (
           <>
@@ -638,25 +610,16 @@ function VideoDownloaderContent() {
                   <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/25 text-rose-300 text-xs flex items-start gap-3">
                     <AlertCircle className="w-4 h-4 shrink-0 text-rose-400 mt-0.5" />
                     <div className="flex-1 space-y-1.5">
-                      <p className="font-bold text-rose-200">Analysis Error</p>
+                      <p className="font-bold text-rose-200">Analysis Notice</p>
                       <p className="text-rose-300/90 text-xs leading-relaxed">{analysisError}</p>
-                      {(isCloudDeployment || analysisError.toLowerCase().includes('sign-in') || analysisError.toLowerCase().includes('bot') || analysisError.toLowerCase().includes('unavailable')) && (
-                        <div className="mt-2 pt-2 border-t border-rose-500/20 text-[11px] text-zinc-300 space-y-2">
-                          <p className="font-semibold text-rose-300">Fast 1-Click Resolution:</p>
-                          <p className="text-zinc-400 text-xs">
-                            YouTube enforces bot verification on cloud datacenter IPs (Render). Your local Mac engine downloads this stream with zero blocks.
-                          </p>
-                          <a
-                            href={`http://localhost:3001/dashboard/downloader?url=${encodeURIComponent(urlInput)}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[var(--color-primary)] hover:bg-[var(--color-primary)]/90 text-black font-bold text-xs transition shadow"
-                          >
-                            <Laptop className="w-4 h-4" />
-                            <span>Download on Local Mac (http://localhost:3001)</span>
-                          </a>
-                        </div>
-                      )}
+                      <div className="mt-2 pt-2 border-t border-rose-500/20 text-[11px] text-zinc-300 space-y-1">
+                        <p className="font-semibold text-rose-300">Tips to resolve this:</p>
+                        <ul className="list-disc list-inside space-y-0.5 text-[var(--text-muted)]">
+                          <li>Check that the YouTube link is valid and publicly accessible (not private or removed).</li>
+                          <li>You can also paste any direct video URL (MP4, WebM, MOV) or use the <strong>AI Clipper</strong> direct uploader.</li>
+                          <li>To enable unrestricted server-side YouTube downloads on this host, add <strong>YTDL_PROXY</strong> in your Render Environment Variables.</li>
+                        </ul>
+                      </div>
                     </div>
                   </div>
                 )}
@@ -1608,30 +1571,30 @@ function VideoDownloaderContent() {
                               <AlertCircle className="w-3.5 h-3.5 shrink-0 text-amber-400 mt-0.5" />
                               <div>
                                 <span className="font-medium text-amber-200">{task.error_message}</span>
-                                {(task.error_message.toLowerCase().includes('bot') || task.error_message.toLowerCase().includes('cloud') || task.error_message.toLowerCase().includes('sign in') || isCloudDeployment) && (
+                                {(task.error_message.toLowerCase().includes('bot') || task.error_message.toLowerCase().includes('cloud') || task.error_message.toLowerCase().includes('sign in')) && (
                                   <p className="text-[10px] text-amber-300/70 mt-0.5">
-                                    Cloud datacenter IP restricted by YouTube. Run directly on your Mac for instant 4K download.
+                                    Cloud server IP restriction. To unlock direct downloads on your cloud host, add <strong>YTDL_PROXY</strong> in your Render Environment Variables.
                                   </p>
                                 )}
                               </div>
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
-                              {(task.error_message.toLowerCase().includes('bot') || task.error_message.toLowerCase().includes('cloud') || task.error_message.toLowerCase().includes('sign in') || isCloudDeployment) && (
+                              {task.url && (
                                 <a
-                                  href={`http://localhost:3001/dashboard/downloader?url=${encodeURIComponent(task.url || '')}`}
+                                  href={task.url}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="px-3 py-1.5 rounded-lg bg-[var(--color-primary)] hover:bg-[var(--color-primary)]/90 text-black font-bold text-xs flex items-center gap-1.5 transition shadow"
+                                  className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-300 font-medium text-xs flex items-center gap-1 transition"
                                 >
-                                  <Laptop className="w-3.5 h-3.5" />
-                                  <span>Download on Local Mac</span>
+                                  <ExternalLink className="w-3 h-3" />
+                                  <span>Open Link</span>
                                 </a>
                               )}
                               <button
                                 onClick={() => handleResume(task.task_id)}
-                                className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 font-semibold cursor-pointer shrink-0"
+                                className="px-3 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 font-semibold cursor-pointer shrink-0"
                               >
-                                Resume
+                                Retry
                               </button>
                             </div>
                           </div>
@@ -1643,23 +1606,23 @@ function VideoDownloaderContent() {
                               <AlertCircle className="w-3.5 h-3.5 shrink-0 text-rose-400 mt-0.5" />
                               <div>
                                 <span className="font-medium text-rose-200">{task.error_message}</span>
-                                {(task.error_message.toLowerCase().includes('bot') || task.error_message.toLowerCase().includes('cloud') || task.error_message.toLowerCase().includes('sign in') || isCloudDeployment) && (
+                                {(task.error_message.toLowerCase().includes('bot') || task.error_message.toLowerCase().includes('cloud') || task.error_message.toLowerCase().includes('sign in')) && (
                                   <p className="text-[10px] text-rose-300/70 mt-0.5">
-                                    Cloud datacenter IP restricted by YouTube. Run directly on your Mac for instant 4K download.
+                                    Cloud server IP restriction. To unlock direct downloads on your cloud host, add <strong>YTDL_PROXY</strong> in your Render Environment Variables.
                                   </p>
                                 )}
                               </div>
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
-                              {(task.error_message.toLowerCase().includes('bot') || task.error_message.toLowerCase().includes('cloud') || task.error_message.toLowerCase().includes('sign in') || isCloudDeployment) && (
+                              {task.url && (
                                 <a
-                                  href={`http://localhost:3001/dashboard/downloader?url=${encodeURIComponent(task.url || '')}`}
+                                  href={task.url}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="px-3 py-1.5 rounded-lg bg-[var(--color-primary)] hover:bg-[var(--color-primary)]/90 text-black font-bold text-xs flex items-center gap-1.5 transition shadow"
+                                  className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-300 font-medium text-xs flex items-center gap-1 transition"
                                 >
-                                  <Laptop className="w-3.5 h-3.5" />
-                                  <span>Download on Local Mac</span>
+                                  <ExternalLink className="w-3 h-3" />
+                                  <span>Open Link</span>
                                 </a>
                               )}
                             </div>

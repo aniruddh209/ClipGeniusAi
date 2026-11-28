@@ -743,6 +743,12 @@ class DownloaderManager:
                 }
             }
 
+        # Support proxy for cloud/datacenter bypass on Render (Residential proxy, Webshare, Smartproxy, SOCKS5)
+        proxy_url = os.environ.get("YTDL_PROXY") or os.environ.get("HTTP_PROXY") or os.environ.get("HTTPS_PROXY")
+        if proxy_url:
+            ydl_opts["proxy"] = proxy_url.strip()
+            logger.info(f"Using configured proxy for download task {task_id}")
+
         # Build resilient cascading format to guarantee download never aborts on single stream glitch
         requested_fmt = task.get("format_id", "")
         res = task.get("resolution", "")

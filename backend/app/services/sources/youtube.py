@@ -460,6 +460,10 @@ class YouTubeSourceProvider(BaseSourceProvider):
             if cookie_path:
                 opts["cookiefile"] = cookie_path
 
+            proxy_url = os.environ.get("YTDL_PROXY") or os.environ.get("HTTP_PROXY") or os.environ.get("HTTPS_PROXY")
+            if proxy_url:
+                opts["proxy"] = proxy_url.strip()
+
             try:
                 with yt_dlp.YoutubeDL(opts) as ydl:
                     return ydl.extract_info(clean_url, download=False)
