@@ -139,7 +139,7 @@ def resolve_youtube_cookies() -> Optional[str]:
     return None
 
 def ensure_deno_runtime() -> Optional[str]:
-    """Ensures Deno is available on disk to allow yt-dlp to solve YouTube JS challenges."""
+    """Ensures Deno (>= 2.4.3) is available on disk for yt-dlp JS challenges and bgutil POT scripts."""
     found = shutil.which("deno")
     if found:
         return found
@@ -161,17 +161,17 @@ def ensure_deno_runtime() -> Optional[str]:
         deno_bin = target_dir / "deno"
         if not (deno_bin.exists() and os.access(deno_bin, os.X_OK)):
             try:
-                logger.info("Provisioning standalone Deno JS challenge engine on cloud server...")
+                logger.info("Provisioning standalone Deno 2.5.6 JS/POT engine on cloud server...")
                 zip_path = target_dir / "deno.zip"
                 urllib.request.urlretrieve(
-                    "https://github.com/denoland/deno/releases/download/v2.1.2/deno-x86_64-unknown-linux-gnu.zip",
+                    "https://github.com/denoland/deno/releases/download/v2.5.6/deno-x86_64-unknown-linux-gnu.zip",
                     str(zip_path)
                 )
                 with zipfile.ZipFile(str(zip_path), "r") as z:
                     z.extract("deno", path=str(target_dir))
                 deno_bin.chmod(0o755)
                 zip_path.unlink(missing_ok=True)
-                logger.info(f"Deno JS engine successfully provisioned at {deno_bin}")
+                logger.info(f"Deno 2.5.6 successfully provisioned at {deno_bin}")
             except Exception as e:
                 logger.warning(f"Could not auto-provision Deno engine: {e}")
 
@@ -180,6 +180,60 @@ def ensure_deno_runtime() -> Optional[str]:
             if target_str not in os.environ.get("PATH", ""):
                 os.environ["PATH"] = f"{target_str}:{os.environ.get('PATH', '')}"
             return str(deno_bin)
+    return None
+
+def ensure_bgutil_server() -> Optional[str]:
+    """
+    Ensures bgutil-ytdlp-pot-provider server (v2.0.2) is provisioned on disk
+    so yt-dlp can generate YouTube Proof-of-Origin (PO) Tokens via Deno/Node on-demand.
+    """
+    for cand in [
+        Path("/opt/bgutil-ytdlp-pot-provider/server"),
+        Path.home() / "bgutil-ytdlp-pot-provider" / "server",
+        Path("/tmp/bgutil-ytdlp-pot-provider/server"),
+    ]:
+        if (cand / "build" / "generate_once.js").exists() or (
+            (cand / "src" / "generate_once.ts").exists() and (cand / "node_modules").exists()
+        ):
+            return str(cand)
+
+    if sys.platform.startswith("linux"):
+        deno = ensure_deno_runtime()
+        if not deno:
+            return None
+        base_dir = Path("/tmp/bgutil-ytdlp-pot-provider")
+        srv_dir = base_dir / "server"
+        if not (srv_dir / "src" / "generate_once.ts").exists() or not (srv_dir / "node_modules").exists():
+            try:
+                import tarfile
+                import subprocess
+                logger.info("Provisioning bgutil PO Token server v2.0.2 on cloud host...")
+                tgz_path = Path("/tmp/bgutil-2.0.2.tar.gz")
+                urllib.request.urlretrieve(
+                    "https://github.com/Brainicism/bgutil-ytdlp-pot-provider/archive/refs/tags/2.0.2.tar.gz",
+                    str(tgz_path),
+                )
+                with tarfile.open(str(tgz_path), "r:gz") as tar:
+                    tar.extractall("/tmp")
+                extracted = Path("/tmp/bgutil-ytdlp-pot-provider-2.0.2")
+                if base_dir.exists():
+                    shutil.rmtree(base_dir, ignore_errors=True)
+                extracted.rename(base_dir)
+                tgz_path.unlink(missing_ok=True)
+                subprocess.run(
+                    [deno, "install", "--allow-scripts=npm:canvas", "--frozen"],
+                    cwd=str(srv_dir),
+                    env={**os.environ, "DENO_NO_PROMPT": "1", "DENO_NO_UPDATE_CHECK": "1"},
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    timeout=120,
+                    check=True,
+                )
+                logger.info(f"bgutil PO Token server provisioned at {srv_dir}")
+            except Exception as e:
+                logger.warning(f"Could not auto-provision bgutil server: {e}")
+        if (srv_dir / "src" / "generate_once.ts").exists() and (srv_dir / "node_modules").exists():
+            return str(srv_dir)
     return None
 
 def get_yt_js_runtimes() -> Dict[str, Any]:
@@ -194,9 +248,9 @@ def get_yt_js_runtimes() -> Dict[str, Any]:
 
 def get_yt_extractor_args(clients: List[str]) -> Dict[str, Any]:
     args: Dict[str, Any] = {"youtube": {"player_client": clients}}
-    bgutil_home = Path("/opt/bgutil-ytdlp-pot-provider/server")
-    if bgutil_home.exists():
-        args["youtubepot-bgutilscript"] = {"server_home": [str(bgutil_home)]}
+    bgutil_home = ensure_bgutil_server()
+    if bgutil_home:
+        args["youtubepot-bgutilscript"] = {"server_home": [bgutil_home]}
     args["youtubepot-bgutilhttp"] = {"base_url": ["http://127.0.0.1:4416"]}
     return args
 
@@ -377,108 +431,162 @@ class YouTubeSourceProvider(BaseSourceProvider):
         to extract 100% accurate duration, view counts, descriptions, tags, and adaptive stream metadata.
         """
         candidate_bases = ["https://yt.chocolatemoo53.com", "https://inv.nadeko.net"]
+        headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
         try:
-            async with httpx.AsyncClient(timeout=6.0) as client:
+            async with httpx.AsyncClient(timeout=6.0, headers=headers) as client:
+                for base in candidate_bases:
+                    try:
+                        res = await client.get(f"{base}/api/v1/videos/{video_id}", timeout=5.0)
+                        if res.status_code != 200:
+                            continue
+                        data = res.json()
+                        if data and data.get("lengthSeconds"):
+                            return self._parse_invidious_payload(data)
+                    except Exception:
+                        continue
+
+                # Dynamic fallback discovery if primary instances failed
                 try:
                     inst_res = await client.get("https://api.invidious.io/instances.json", timeout=4.0)
                     if inst_res.status_code == 200:
                         for item in inst_res.json():
                             if isinstance(item, list) and len(item) > 1 and item[1].get("api") and item[1].get("type") == "https":
                                 uri = (item[1].get("uri") or "").rstrip("/")
-                                if uri and uri not in candidate_bases:
-                                    candidate_bases.insert(0, uri)
+                                if not uri or uri in candidate_bases:
+                                    continue
+                                try:
+                                    res = await client.get(f"{uri}/api/v1/videos/{video_id}", timeout=5.0)
+                                    if res.status_code == 200:
+                                        data = res.json()
+                                        if data and data.get("lengthSeconds"):
+                                            return self._parse_invidious_payload(data)
+                                except Exception:
+                                    continue
+                except Exception:
+                    pass
+        except Exception as e:
+            logger.warning(f"Invidious metadata fallback error for {video_id}: {e}")
+        return None
+
+    def _parse_invidious_payload(self, data: Dict[str, Any]) -> Dict[str, Any]:
+        # Convert adaptiveFormats & formatStreams into yt-dlp compatible format dicts
+        formats = []
+        for f in data.get("adaptiveFormats", []):
+            ftype = f.get("type", "")
+            qlabel = f.get("qualityLabel") or ""
+            fps_val = f.get("fps") or 30
+            height = None
+            if qlabel:
+                m_h = re.match(r"(\d+)p", qlabel)
+                if m_h:
+                    height = int(m_h.group(1))
+            if not height and f.get("resolution") and "x" in str(f.get("resolution")):
+                try:
+                    height = int(str(f["resolution"]).split("x")[1])
+                except Exception:
+                    pass
+            clen = None
+            if f.get("clen"):
+                try:
+                    clen = int(f["clen"])
+                except Exception:
+                    pass
+            bitrate_kbps = None
+            if f.get("bitrate"):
+                try:
+                    bitrate_kbps = round(int(f["bitrate"]) / 1000.0, 1)
                 except Exception:
                     pass
 
-                for base in candidate_bases[:4]:
+            is_audio = ftype.startswith("audio/")
+            formats.append({
+                "format_id": str(f.get("itag") or ""),
+                "height": height if not is_audio else None,
+                "width": None,
+                "fps": float(fps_val) if not is_audio else None,
+                "vcodec": "none" if is_audio else (ftype.split('codecs="')[1].split('"')[0] if 'codecs="' in ftype else "avc1"),
+                "acodec": (ftype.split('codecs="')[1].split('"')[0] if 'codecs="' in ftype else "mp4a") if is_audio else "none",
+                "filesize": clen,
+                "abr": bitrate_kbps if is_audio else None,
+                "vbr": bitrate_kbps if not is_audio else None,
+                "tbr": bitrate_kbps,
+                "protocol": "https",
+            })
+
+        raw_desc = data.get("description") or ""
+        if not raw_desc and data.get("descriptionHtml"):
+            raw_desc = re.sub(r"<[^>]+>", " ", data["descriptionHtml"])
+            raw_desc = html_lib.unescape(re.sub(r"\s+", " ", raw_desc)).strip()
+
+        pub_formatted = None
+        if data.get("published"):
+            try:
+                pub_formatted = datetime.fromtimestamp(int(data["published"])).strftime("%b %d, %Y")
+            except Exception:
+                pass
+
+        thumbs = data.get("videoThumbnails", [])
+        thumb = thumbs[0].get("url") if thumbs else None
+        author_url = data.get("authorUrl")
+        if author_url and author_url.startswith("/"):
+            author_url = f"https://www.youtube.com{author_url}"
+
+        return {
+            "title": data.get("title"),
+            "author": data.get("author"),
+            "channel_id": data.get("authorId"),
+            "channel_url": author_url,
+            "duration": float(data.get("lengthSeconds") or 0),
+            "view_count": int(data.get("viewCount") or 0),
+            "published_date_formatted": pub_formatted or data.get("publishedText"),
+            "description": raw_desc,
+            "tags": data.get("keywords") or [],
+            "thumbnail": thumb,
+            "formats": formats,
+            "is_live": bool(data.get("liveNow")),
+        }
+
+    async def _fetch_from_search_page(self, video_id: str) -> Optional[Dict[str, Any]]:
+        """
+        Queries YouTube search results for the exact video_id, bypassing watch-page bot gates
+        on cloud IPs while still extracting exact HH:MM:SS duration and view count.
+        """
+        url = f"https://www.youtube.com/results?search_query={video_id}"
+        headers = {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36",
+            "Accept-Language": "en-US,en;q=0.9",
+            "Cookie": CONSENT_COOKIE_STR,
+        }
+        try:
+            async with httpx.AsyncClient(timeout=8.0, follow_redirects=True) as client:
+                res = await client.get(url, headers=headers)
+                if res.status_code != 200:
+                    return None
+                text = res.text
+                idx = text.find(f'"videoId":"{video_id}"')
+                if idx == -1:
+                    return None
+                snippet = text[idx:idx + 6000]
+                dur = 0.0
+                m_len = re.search(r'"lengthText":\{.*?"simpleText":"([\d:]+)"', snippet)
+                if m_len:
+                    parts = [int(p) for p in m_len.group(1).split(":")]
+                    if len(parts) == 3:
+                        dur = float(parts[0] * 3600 + parts[1] * 60 + parts[2])
+                    elif len(parts) == 2:
+                        dur = float(parts[0] * 60 + parts[1])
+                    elif len(parts) == 1:
+                        dur = float(parts[0])
+                views = 0
+                m_v = re.search(r'"viewCountText":\{"simpleText":"([\d,]+)\s+views?"', snippet)
+                if m_v:
                     try:
-                        res = await client.get(f"{base}/api/v1/videos/{video_id}", timeout=6.0)
-                        if res.status_code != 200:
-                            continue
-                        data = res.json()
-                        if not data or not data.get("lengthSeconds"):
-                            continue
-
-                        # Convert adaptiveFormats & formatStreams into yt-dlp compatible format dicts
-                        formats = []
-                        for f in data.get("adaptiveFormats", []):
-                            ftype = f.get("type", "")
-                            qlabel = f.get("qualityLabel") or ""
-                            fps_val = f.get("fps") or 30
-                            height = None
-                            if qlabel:
-                                m_h = re.match(r"(\d+)p", qlabel)
-                                if m_h:
-                                    height = int(m_h.group(1))
-                            if not height and f.get("resolution") and "x" in str(f.get("resolution")):
-                                try:
-                                    height = int(str(f["resolution"]).split("x")[1])
-                                except Exception:
-                                    pass
-                            clen = None
-                            if f.get("clen"):
-                                try:
-                                    clen = int(f["clen"])
-                                except Exception:
-                                    pass
-                            bitrate_kbps = None
-                            if f.get("bitrate"):
-                                try:
-                                    bitrate_kbps = round(int(f["bitrate"]) / 1000.0, 1)
-                                except Exception:
-                                    pass
-
-                            is_audio = ftype.startswith("audio/")
-                            formats.append({
-                                "format_id": str(f.get("itag") or ""),
-                                "height": height if not is_audio else None,
-                                "width": None,
-                                "fps": float(fps_val) if not is_audio else None,
-                                "vcodec": "none" if is_audio else (ftype.split('codecs="')[1].split('"')[0] if 'codecs="' in ftype else "avc1"),
-                                "acodec": (ftype.split('codecs="')[1].split('"')[0] if 'codecs="' in ftype else "mp4a") if is_audio else "none",
-                                "filesize": clen,
-                                "abr": bitrate_kbps if is_audio else None,
-                                "vbr": bitrate_kbps if not is_audio else None,
-                                "tbr": bitrate_kbps,
-                                "protocol": "https",
-                            })
-
-                        raw_desc = data.get("description") or ""
-                        if not raw_desc and data.get("descriptionHtml"):
-                            raw_desc = re.sub(r"<[^>]+>", " ", data["descriptionHtml"])
-                            raw_desc = html_lib.unescape(re.sub(r"\s+", " ", raw_desc)).strip()
-
-                        pub_formatted = None
-                        if data.get("published"):
-                            try:
-                                pub_formatted = datetime.fromtimestamp(int(data["published"])).strftime("%b %d, %Y")
-                            except Exception:
-                                pass
-
-                        thumbs = data.get("videoThumbnails", [])
-                        thumb = thumbs[0].get("url") if thumbs else None
-                        author_url = data.get("authorUrl")
-                        if author_url and author_url.startswith("/"):
-                            author_url = f"https://www.youtube.com{author_url}"
-
-                        return {
-                            "title": data.get("title"),
-                            "author": data.get("author"),
-                            "channel_id": data.get("authorId"),
-                            "channel_url": author_url,
-                            "duration": float(data.get("lengthSeconds") or 0),
-                            "view_count": int(data.get("viewCount") or 0),
-                            "published_date_formatted": pub_formatted or data.get("publishedText"),
-                            "description": raw_desc,
-                            "tags": data.get("keywords") or [],
-                            "thumbnail": thumb,
-                            "formats": formats,
-                            "is_live": bool(data.get("liveNow")),
-                        }
+                        views = int(m_v.group(1).replace(",", ""))
                     except Exception:
-                        continue
+                        pass
+                return {"duration": dur, "view_count": views}
         except Exception as e:
-            logger.warning(f"Invidious metadata fallback error for {video_id}: {e}")
+            logger.warning(f"Search page fallback error for {video_id}: {e}")
         return None
 
     async def _fetch_from_ryd(self, video_id: str) -> Optional[Dict[str, Any]]:
@@ -634,6 +742,7 @@ class YouTubeSourceProvider(BaseSourceProvider):
                 return None
 
         watch_task = asyncio.create_task(self._fetch_from_watch_page(video_id))
+        search_task = asyncio.create_task(self._fetch_from_search_page(video_id))
         invidious_task = asyncio.create_task(self._fetch_from_invidious(video_id))
         ryd_task = asyncio.create_task(self._fetch_from_ryd(video_id))
         innertube_task = asyncio.create_task(self._fetch_from_innertube(video_id))
@@ -641,12 +750,14 @@ class YouTubeSourceProvider(BaseSourceProvider):
         api_task = asyncio.create_task(self._fetch_from_youtube_data_api(video_id))
         probe_task = asyncio.create_task(asyncio.to_thread(_sync_probe))
 
-        watch_info, invidious_info, ryd_info, innertube_info, oembed_info, api_item, probe_info = await asyncio.gather(
-            watch_task, invidious_task, ryd_task, innertube_task, oembed_task, api_task, probe_task, return_exceptions=True
+        watch_info, search_info, invidious_info, ryd_info, innertube_info, oembed_info, api_item, probe_info = await asyncio.gather(
+            watch_task, search_task, invidious_task, ryd_task, innertube_task, oembed_task, api_task, probe_task, return_exceptions=True
         )
 
         if isinstance(watch_info, Exception):
             watch_info = None
+        if isinstance(search_info, Exception):
+            search_info = None
         if isinstance(invidious_info, Exception):
             invidious_info = None
         if isinstance(ryd_info, Exception):
@@ -706,6 +817,8 @@ class YouTubeSourceProvider(BaseSourceProvider):
             duration = float(probe_info["duration"])
         elif invidious_info and invidious_info.get("duration") and float(invidious_info["duration"]) > 0:
             duration = float(invidious_info["duration"])
+        elif search_info and search_info.get("duration") and float(search_info["duration"]) > 0:
+            duration = float(search_info["duration"])
         elif innertube_info and innertube_info.get("duration") and float(innertube_info["duration"]) > 0:
             duration = float(innertube_info["duration"])
         elif watch_info and watch_info.get("duration") and float(watch_info["duration"]) > 0:
@@ -748,6 +861,8 @@ class YouTubeSourceProvider(BaseSourceProvider):
             view_count = int(innertube_info["view_count"])
         elif watch_info and watch_info.get("view_count") and int(watch_info["view_count"]) > 0:
             view_count = int(watch_info["view_count"])
+        elif search_info and search_info.get("view_count") and int(search_info["view_count"]) > 0:
+            view_count = int(search_info["view_count"])
         elif api_item and api_item.get("statistics", {}).get("viewCount"):
             try:
                 view_count = int(api_item["statistics"]["viewCount"])

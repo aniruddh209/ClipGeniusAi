@@ -28,9 +28,12 @@ async def ensure_bgutil_running():
     except Exception:
         pass
 
-    # On memory-constrained cloud hosts (Render free tier 512MB), use on-demand bgutil script mode
-    # instead of keeping a ~230MB background Node/Deno process resident in memory.
+    # On memory-constrained cloud hosts (Render free tier 512MB), provision Deno + bgutil
+    # script mode in background (0MB idle RAM) instead of keeping a ~230MB background daemon resident.
     if os.getenv("RENDER") or settings.ENVIRONMENT == "production":
+        import asyncio
+        from app.services.sources.youtube import ensure_bgutil_server
+        asyncio.create_task(asyncio.to_thread(ensure_bgutil_server))
         logger.info("Production environment detected: using on-demand bgutil PO Token script mode (0MB idle RAM)")
         return
 

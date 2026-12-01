@@ -593,9 +593,15 @@ async def debug_download(payload: StartDownloadRequest):
 @router.post("/probe-clients")
 async def probe_clients(payload: Dict[str, Any]):
     import yt_dlp
-    from app.services.sources.youtube import get_yt_js_runtimes, get_yt_extractor_args
+    from app.services.sources.youtube import get_yt_js_runtimes, get_yt_extractor_args, ensure_bgutil_server, YouTubeSourceProvider
     url = payload.get("url", "https://www.youtube.com/watch?v=lH0sYax5Yg0")
     runtimes = get_yt_js_runtimes()
+    bgutil_srv = ensure_bgutil_server()
+    prov = YouTubeSourceProvider()
+    vid = prov.extract_video_id(url) or "lH0sYax5Yg0"
+    search_info = await prov._fetch_from_search_page(vid)
+    watch_info = await prov._fetch_from_watch_page(vid)
+    inv_info = await prov._fetch_from_invidious(vid)
     candidate_clients = [
         ["mweb"],
         ["web"],
@@ -608,7 +614,15 @@ async def probe_clients(payload: Dict[str, Any]):
         ["android_vr"],
         ["ios"],
     ]
-    results = {}
+    results = {
+        "_diag": {
+            "runtimes": list(runtimes.keys()),
+            "bgutil_server": bgutil_srv,
+            "search_info": search_info,
+            "watch_debug": watch_info.get("debug") if watch_info else None,
+            "inv_ok": bool(inv_info),
+        }
+    }
     for c in candidate_clients:
         name = "+".join(c)
         opts = {
