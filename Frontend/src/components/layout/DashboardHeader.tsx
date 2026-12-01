@@ -2,9 +2,9 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { 
-  Search, 
-  ExternalLink 
+import {
+  Search,
+  ExternalLink
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { BACKEND_URL } from '@/lib/api';

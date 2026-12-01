@@ -28,6 +28,12 @@ async def ensure_bgutil_running():
     except Exception:
         pass
 
+    # On memory-constrained cloud hosts (Render free tier 512MB), use on-demand bgutil script mode
+    # instead of keeping a ~230MB background Node/Deno process resident in memory.
+    if os.getenv("RENDER") or settings.ENVIRONMENT == "production":
+        logger.info("Production environment detected: using on-demand bgutil PO Token script mode (0MB idle RAM)")
+        return
+
     bgutil_path = Path.home() / "bgutil-ytdlp-pot-provider" / "server"
     if bgutil_path.exists() and (bgutil_path / "src" / "main.ts").exists():
         try:

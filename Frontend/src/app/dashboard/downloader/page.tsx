@@ -465,19 +465,19 @@ function VideoDownloaderContent() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-lg font-bold text-white tracking-tight">Video Downloader</h1>
+                <h1 className="text-lg font-bold text-zinc-900 dark:text-white tracking-tight">Video Downloader</h1>
                 <Badge variant="blue" className="text-[10px] uppercase font-semibold tracking-wider">
                   4K / HD
                 </Badge>
               </div>
               <p className="text-xs text-[var(--text-muted)]">
-                Download high-speed video streams directly to your Mac or import to AI Clipper for viral short creation.
+                Download high-speed video streams directly or import to AI Clipper for viral short creation.
               </p>
             </div>
           </div>
 
           {/* Navigation Tabs */}
-          <div className="flex items-center gap-2 bg-white/[0.04] p-1 rounded-xl border border-[var(--card-border)]">
+          <div className="flex items-center gap-2 bg-zinc-100 dark:bg-white/[0.04] p-1 rounded-xl border border-[var(--card-border)]">
             <button
               onClick={() => {
                 setActiveTab('downloader');
@@ -487,7 +487,7 @@ function VideoDownloaderContent() {
                 'px-4 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-2 cursor-pointer',
                 activeTab === 'downloader'
                   ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30 font-semibold'
-                  : 'text-[var(--text-muted)] hover:text-zinc-200 hover:bg-white/[0.04]'
+                  : 'text-[var(--text-muted)] hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-200/70 dark:hover:bg-white/[0.04]'
               )}
             >
               <DownloadCloud className="w-3.5 h-3.5" />
@@ -508,13 +508,13 @@ function VideoDownloaderContent() {
                 'px-4 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-2 cursor-pointer',
                 activeTab === 'history'
                   ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30 font-semibold'
-                  : 'text-[var(--text-muted)] hover:text-zinc-200 hover:bg-white/[0.04]'
+                  : 'text-[var(--text-muted)] hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-200/70 dark:hover:bg-white/[0.04]'
               )}
             >
               <Clock className="w-3.5 h-3.5" />
               <span>Download History</span>
               {completedDownloads.length > 0 && (
-                <span className="px-1.5 py-0.5 rounded-md bg-white/10 text-zinc-300 text-[10px] font-semibold">
+                <span className="px-1.5 py-0.5 rounded-md bg-zinc-200 dark:bg-white/10 text-zinc-700 dark:text-zinc-300 text-[10px] font-semibold">
                   {completedDownloads.length}
                 </span>
               )}
@@ -532,12 +532,12 @@ function VideoDownloaderContent() {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
             </span>
-            <span className="font-semibold text-white tracking-wide">ClipGenius High-Performance Cloud Engine</span>
+            <span className="font-semibold text-zinc-900 dark:text-white tracking-wide">ClipGenius High-Performance Cloud Engine</span>
             <span className="hidden md:inline text-[var(--text-muted)]">• 4K / Full HD Stream Processing • Multi-threaded Resumable Engine</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-400 font-mono text-[10px] border border-emerald-500/20 font-medium">
-              V1.3 CLOUD ENGINE ONLINE
+            <span className="px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-mono text-[10px] border border-emerald-500/20 font-medium">
+              V1.4 ENGINE ONLINE
             </span>
           </div>
         </div>
@@ -627,11 +627,11 @@ function VideoDownloaderContent() {
                 {/* Platform Support Pills */}
                 <div className="pt-2 flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-muted)]">
                   <span className="font-medium text-[var(--text-muted)]">Supported:</span>
-                  <span className="px-2 py-0.5 rounded-md bg-white/[0.04] border border-[var(--card-border)] text-zinc-300 flex items-center gap-1">
-                    <ShieldCheck className="w-3 h-3 text-emerald-400" />
+                  <span className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-white/[0.04] border border-[var(--card-border)] text-zinc-700 dark:text-zinc-300 flex items-center gap-1">
+                    <ShieldCheck className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                     <span>YouTube (4K • 1080p • Shorts)</span>
                   </span>
-                  <span className="px-2 py-0.5 rounded-md bg-white/[0.04] border border-[var(--card-border)] text-[var(--text-muted)]">
+                  <span className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-white/[0.04] border border-[var(--card-border)] text-[var(--text-muted)]">
                     Direct Cloud MP4 / MOV / WebM
                   </span>
                 </div>
@@ -649,13 +649,13 @@ function VideoDownloaderContent() {
                         {analysisResult.provider === 'youtube' ? 'YouTube Stream' : 'Direct Media'}
                       </Badge>
                       <span className="text-xs text-[var(--text-muted)] flex items-center gap-1.5">
-                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                         <span>Source Verified ({analysisResult.api_source || 'YouTube Data API'})</span>
                       </span>
                     </div>
 
                     {/* Ownership Toggle - Phase 2 */}
-                    <div className="flex items-center gap-2 bg-white/[0.04] p-1 rounded-xl border border-[var(--card-border)]">
+                    <div className="flex items-center gap-2 bg-zinc-100 dark:bg-white/[0.04] p-1 rounded-xl border border-[var(--card-border)]">
                       <button
                         type="button"
                         onClick={() => setIsCreatorOwned(false)}
@@ -663,7 +663,7 @@ function VideoDownloaderContent() {
                           'px-3 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5',
                           !isCreatorOwned
                             ? 'bg-blue-600 text-white font-semibold shadow-sm'
-                            : 'text-[var(--text-muted)] hover:text-zinc-200'
+                            : 'text-[var(--text-muted)] hover:text-zinc-900 dark:hover:text-zinc-200'
                         )}
                       >
                         <Video className="w-3.5 h-3.5" />
@@ -677,10 +677,10 @@ function VideoDownloaderContent() {
                           'px-3 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5',
                           isCreatorOwned
                             ? 'bg-gradient-to-r from-red-600 to-rose-600 text-white font-semibold shadow-md shadow-red-600/30'
-                            : 'text-[var(--text-muted)] hover:text-zinc-200'
+                            : 'text-[var(--text-muted)] hover:text-zinc-900 dark:hover:text-zinc-200'
                         )}
                       >
-                        <UserCheck className="w-3.5 h-3.5 text-red-300" />
+                        <UserCheck className="w-3.5 h-3.5 text-red-500 dark:text-red-300" />
                         <span>My Channel Video</span>
                       </button>
                     </div>
@@ -726,7 +726,7 @@ function VideoDownloaderContent() {
                           href={analysisResult.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-blue-400 hover:text-blue-300 flex items-center gap-1 font-medium transition-colors"
+                          className="text-[#4D7C0F] dark:text-[#A3E635] hover:underline flex items-center gap-1 font-medium transition-colors"
                         >
                           <span>Open on YouTube</span>
                           <ExternalLink className="w-3 h-3" />
@@ -737,7 +737,7 @@ function VideoDownloaderContent() {
                     {/* Right: Title, Channel, Published Date, License */}
                     <div className="lg:col-span-7 space-y-4">
                       <div>
-                        <h3 className="font-bold text-base text-white leading-snug">
+                        <h3 className="font-bold text-base text-zinc-900 dark:text-white leading-snug">
                           {analysisResult.title}
                         </h3>
 
@@ -750,13 +750,13 @@ function VideoDownloaderContent() {
                                 href={analysisResult.channel_url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="font-semibold text-blue-300 hover:text-blue-200 hover:underline flex items-center gap-1"
+                                className="font-semibold text-[#3F6212] dark:text-[#A3E635] hover:underline flex items-center gap-1"
                               >
                                 <span>{analysisResult.channel_name || analysisResult.uploader}</span>
-                                <ExternalLink className="w-3 h-3 text-blue-400/80" />
+                                <ExternalLink className="w-3 h-3" />
                               </a>
                             ) : (
-                              <span className="font-semibold text-blue-300">
+                              <span className="font-semibold text-[#3F6212] dark:text-[#A3E635]">
                                 {analysisResult.channel_name || analysisResult.uploader}
                               </span>
                             )}
@@ -786,7 +786,7 @@ function VideoDownloaderContent() {
 
                       {/* Description snippet */}
                       {analysisResult.description && (
-                        <div className="space-y-1 bg-white/[0.02] p-3 rounded-xl border border-[var(--card-border)]">
+                        <div className="space-y-1 bg-zinc-50 dark:bg-white/[0.02] p-3 rounded-xl border border-[var(--card-border)]">
                           <p className={cn('text-xs text-[var(--text-muted)] leading-relaxed', !showFullDescription && 'line-clamp-2')}>
                             {analysisResult.description}
                           </p>
@@ -794,7 +794,7 @@ function VideoDownloaderContent() {
                             <button
                               type="button"
                               onClick={() => setShowFullDescription(!showFullDescription)}
-                              className="text-[11px] text-blue-400 hover:text-blue-300 font-medium cursor-pointer"
+                              className="text-[11px] text-[#4D7C0F] dark:text-[#A3E635] hover:underline font-medium cursor-pointer"
                             >
                               {showFullDescription ? 'Show less' : 'Read more description'}
                             </button>
@@ -809,7 +809,7 @@ function VideoDownloaderContent() {
                           {analysisResult.tags.slice(0, 6).map((tag, idx) => (
                             <span
                               key={idx}
-                              className="px-2 py-0.5 rounded-md bg-white/[0.04] border border-[var(--card-border)] text-[10px] text-[var(--text-muted)] font-mono"
+                              className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-white/[0.04] border border-[var(--card-border)] text-[10px] text-[var(--text-muted)] font-mono"
                             >
                               #{tag}
                             </span>
@@ -822,14 +822,14 @@ function VideoDownloaderContent() {
 
                 {/* SECOND PHASE: AUTHORIZED VIDEO DOWNLOAD WORKFLOW (YouTube Studio) */}
                 {isCreatorOwned && analysisResult.workflow && (
-                  <div className="rounded-2xl border border-red-500/30 bg-gradient-to-b from-[#180a0e] to-[#0c0608] p-6 shadow-2xl space-y-5 animate-in fade-in duration-300">
+                  <div className="rounded-2xl border border-red-500/30 bg-rose-50/70 dark:bg-gradient-to-b dark:from-[#180a0e] dark:to-[#0c0608] p-6 shadow-2xl space-y-5 animate-in fade-in duration-300">
                     <div className="flex items-center justify-between border-b border-red-500/20 pb-4">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-lg bg-red-600/20 border border-red-500/40 flex items-center justify-center text-red-400">
+                        <div className="w-8 h-8 rounded-lg bg-red-600/20 border border-red-500/40 flex items-center justify-center text-red-600 dark:text-red-400">
                           <UserCheck className="w-4 h-4" />
                         </div>
                         <div>
-                          <h3 className="font-bold text-sm text-white">
+                          <h3 className="font-bold text-sm text-zinc-900 dark:text-white">
                             Creator Authorized Video Download Workflow
                           </h3>
                           <p className="text-[11px] text-[var(--text-muted)]">
@@ -853,16 +853,16 @@ function VideoDownloaderContent() {
 
                     {/* Step-by-Step Official Instructions */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="space-y-3 bg-black/40 p-4 rounded-xl border border-[var(--card-border)]">
-                        <h4 className="text-xs font-semibold text-red-300 uppercase tracking-wider flex items-center gap-1.5">
+                      <div className="space-y-3 bg-white/80 dark:bg-black/40 p-4 rounded-xl border border-[var(--card-border)]">
+                        <h4 className="text-xs font-semibold text-red-700 dark:text-red-300 uppercase tracking-wider flex items-center gap-1.5">
                           <Layers className="w-3.5 h-3.5" />
                           <span>Official Download Steps:</span>
                         </h4>
 
-                        <ol className="space-y-2 text-xs text-zinc-300">
+                        <ol className="space-y-2 text-xs text-zinc-700 dark:text-zinc-300">
                           {analysisResult.workflow.official_guide_steps.map((step, idx) => (
                             <li key={idx} className="flex items-start gap-2">
-                              <span className="w-4 h-4 rounded-full bg-red-500/20 text-red-300 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                              <span className="w-4 h-4 rounded-full bg-red-500/20 text-red-700 dark:text-red-300 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
                                 {idx + 1}
                               </span>
                               <span className="leading-relaxed">{step}</span>
@@ -872,10 +872,10 @@ function VideoDownloaderContent() {
                       </div>
 
                       {/* Official API Disclaimer & Safety Guidelines */}
-                      <div className="space-y-3 bg-black/40 p-4 rounded-xl border border-[var(--card-border)] flex flex-col justify-between">
+                      <div className="space-y-3 bg-white/80 dark:bg-black/40 p-4 rounded-xl border border-[var(--card-border)] flex flex-col justify-between">
                         <div className="space-y-2">
-                          <h4 className="text-xs font-semibold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
-                            <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />
+                          <h4 className="text-xs font-semibold text-amber-700 dark:text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+                            <ShieldAlert className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                             <span>Official YouTube Data API Policy</span>
                           </h4>
                           <p className="text-xs text-[var(--text-muted)] leading-relaxed">
@@ -897,7 +897,7 @@ function VideoDownloaderContent() {
                           <Link href="/dashboard/create">
                             <button
                               type="button"
-                              className="px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.1] text-blue-300 hover:text-blue-200 text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+                              className="px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-white/[0.06] hover:bg-zinc-200 dark:hover:bg-white/[0.1] text-[#3F6212] dark:text-[#A3E635] text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                             >
                               <Scissors className="w-3.5 h-3.5" />
                               <span>Go to AI Clipper</span>
@@ -1275,14 +1275,14 @@ function VideoDownloaderContent() {
                         key={task.task_id}
                         className={cn(
                           'p-4 rounded-xl border transition-all space-y-3',
-                          isDownloading && 'bg-blue-950/20 border-blue-500/40 shadow-lg shadow-blue-950/20',
-                          isConnecting && 'bg-blue-950/15 border-blue-500/30',
-                          isVerifying && 'bg-indigo-950/20 border-indigo-500/40',
-                          isPaused && 'bg-amber-950/15 border-amber-500/30',
-                          isInterrupted && 'bg-orange-950/15 border-orange-500/30',
-                          isCompleted && 'bg-emerald-950/15 border-emerald-500/30',
-                          isFailed && 'bg-rose-950/15 border-rose-500/30',
-                          !isDownloading && !isConnecting && !isVerifying && !isPaused && !isInterrupted && !isCompleted && !isFailed && 'bg-white/[0.02] border-[var(--card-border)]'
+                          isDownloading && 'bg-blue-50/70 dark:bg-blue-950/20 border-blue-500/40 shadow-lg shadow-blue-950/10 dark:shadow-blue-950/20',
+                          isConnecting && 'bg-blue-50/50 dark:bg-blue-950/15 border-blue-500/30',
+                          isVerifying && 'bg-indigo-50/70 dark:bg-indigo-950/20 border-indigo-500/40',
+                          isPaused && 'bg-amber-50/70 dark:bg-amber-950/15 border-amber-500/30',
+                          isInterrupted && 'bg-orange-50/70 dark:bg-orange-950/15 border-orange-500/30',
+                          isCompleted && 'bg-emerald-50/70 dark:bg-emerald-950/15 border-emerald-500/30',
+                          isFailed && 'bg-rose-50/70 dark:bg-rose-950/15 border-rose-500/30',
+                          !isDownloading && !isConnecting && !isVerifying && !isPaused && !isInterrupted && !isCompleted && !isFailed && 'bg-[var(--card)] border-[var(--card-border)]'
                         )}
                       >
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -1370,43 +1370,43 @@ function VideoDownloaderContent() {
                               )}
 
                               {isConnecting && (
-                                <span className="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30 text-[10px] font-semibold flex items-center gap-1">
+                                <span className="px-2 py-0.5 rounded bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 text-[10px] font-semibold flex items-center gap-1">
                                   <RefreshCw className="w-3 h-3 animate-spin" /> Connecting
                                 </span>
                               )}
 
                               {isVerifying && (
-                                <span className="px-2 py-0.5 rounded bg-blue-500/25 text-blue-200 border border-blue-500/40 text-[10px] font-semibold flex items-center gap-1">
-                                  <ShieldCheck className="w-3 h-3 text-blue-400 animate-pulse" /> Verifying Media
+                                <span className="px-2 py-0.5 rounded bg-blue-500/20 text-blue-800 dark:text-blue-200 border border-blue-500/40 text-[10px] font-semibold flex items-center gap-1">
+                                  <ShieldCheck className="w-3 h-3 text-blue-600 dark:text-blue-400 animate-pulse" /> Verifying Media
                                 </span>
                               )}
 
                               {isPaused && (
-                                <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] font-semibold">
+                                <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-semibold">
                                   Paused
                                 </span>
                               )}
 
                               {isInterrupted && (
-                                <span className="px-2 py-0.5 rounded bg-orange-500/20 text-orange-300 border border-orange-500/30 text-[10px] font-semibold flex items-center gap-1">
-                                  <AlertCircle className="w-3 h-3 text-orange-400" /> Interrupted
+                                <span className="px-2 py-0.5 rounded bg-orange-500/15 text-orange-700 dark:text-orange-300 border border-orange-500/30 text-[10px] font-semibold flex items-center gap-1">
+                                  <AlertCircle className="w-3 h-3 text-orange-600 dark:text-orange-400" /> Interrupted
                                 </span>
                               )}
 
                               {isCompleted && (
-                                <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-semibold flex items-center gap-1">
+                                <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-semibold flex items-center gap-1">
                                   <Check className="w-3 h-3" /> Done
                                 </span>
                               )}
 
                               {isFailed && (
-                                <span className="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[10px] font-semibold">
+                                <span className="px-2 py-0.5 rounded bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 text-[10px] font-semibold">
                                   Failed
                                 </span>
                               )}
 
                               {isQueued && (
-                                <span className="px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700 text-[10px] font-semibold">
+                                <span className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 text-[10px] font-semibold">
                                   Queued
                                 </span>
                               )}
@@ -1493,7 +1493,7 @@ function VideoDownloaderContent() {
 
                                   <button
                                     onClick={() => setDetailsModalTask(task)}
-                                    className="w-8 h-8 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 flex items-center justify-center transition-colors cursor-pointer"
+                                    className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-white/[0.04] hover:bg-zinc-200 dark:hover:bg-white/[0.08] text-zinc-700 dark:text-zinc-300 flex items-center justify-center transition-colors cursor-pointer"
                                     title="Inspect media specs & exact file path"
                                   >
                                     <Info className="w-4 h-4" />
@@ -1511,8 +1511,8 @@ function VideoDownloaderContent() {
                                   <a
                                     href={api.getDownloadFileUrl(task.task_id)}
                                     download={task.output_filename || 'download'}
-                                    className="w-8 h-8 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 flex items-center justify-center transition-colors cursor-pointer"
-                                    title="Save to Mac / Downloads"
+                                    className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-white/[0.06] hover:bg-zinc-200 dark:hover:bg-white/[0.12] text-zinc-700 dark:text-zinc-200 flex items-center justify-center transition-colors cursor-pointer"
+                                    title="Save file to computer"
                                   >
                                     <FolderDown className="w-4 h-4" />
                                   </a>
@@ -1521,7 +1521,7 @@ function VideoDownloaderContent() {
 
                               <button
                                 onClick={() => promptDeleteSingle(task)}
-                                className="w-8 h-8 rounded-lg bg-white/[0.04] hover:bg-rose-500/20 text-[var(--text-muted)] hover:text-rose-400 flex items-center justify-center transition-colors cursor-pointer"
+                                className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-white/[0.04] hover:bg-rose-500/20 text-[var(--text-muted)] hover:text-rose-500 dark:hover:text-rose-400 flex items-center justify-center transition-colors cursor-pointer"
                                 title="Delete task and media file"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -1532,7 +1532,7 @@ function VideoDownloaderContent() {
 
                         {/* Animated Progress Bar */}
                         <div className="space-y-1">
-                          <div className="w-full h-2 rounded-full bg-white/[0.08] overflow-hidden relative">
+                          <div className="w-full h-2 rounded-full bg-zinc-200 dark:bg-white/[0.08] overflow-hidden relative">
                             <div
                               className={cn(
                                 'h-full rounded-full transition-all duration-300 ease-out',
@@ -1566,16 +1566,11 @@ function VideoDownloaderContent() {
 
                         {/* Message for Interrupted or Failed tasks */}
                         {isInterrupted && task.error_message && (
-                          <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                          <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/20 text-[11px] text-amber-800 dark:text-amber-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                             <div className="flex items-start gap-2">
-                              <AlertCircle className="w-3.5 h-3.5 shrink-0 text-amber-400 mt-0.5" />
+                              <AlertCircle className="w-3.5 h-3.5 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
                               <div>
-                                <span className="font-medium text-amber-200">{task.error_message}</span>
-                                {(task.error_message.toLowerCase().includes('bot') || task.error_message.toLowerCase().includes('cloud') || task.error_message.toLowerCase().includes('sign in')) && (
-                                  <p className="text-[10px] text-amber-300/70 mt-0.5">
-                                    Cloud server IP restriction. To unlock direct downloads on your cloud host, add <strong>YTDL_PROXY</strong> in your Render Environment Variables.
-                                  </p>
-                                )}
+                                <span className="font-medium text-amber-900 dark:text-amber-200">{task.error_message}</span>
                               </div>
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
@@ -1584,7 +1579,7 @@ function VideoDownloaderContent() {
                                   href={task.url}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-300 font-medium text-xs flex items-center gap-1 transition"
+                                  className="px-2.5 py-1 rounded-lg bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-zinc-700 dark:text-zinc-300 font-medium text-xs flex items-center gap-1 transition"
                                 >
                                   <ExternalLink className="w-3 h-3" />
                                   <span>Open Link</span>
@@ -1592,7 +1587,7 @@ function VideoDownloaderContent() {
                               )}
                               <button
                                 onClick={() => handleResume(task.task_id)}
-                                className="px-3 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 font-semibold cursor-pointer shrink-0"
+                                className="px-3 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-900 dark:text-amber-200 font-semibold cursor-pointer shrink-0"
                               >
                                 Retry
                               </button>
@@ -1601,16 +1596,11 @@ function VideoDownloaderContent() {
                         )}
 
                         {isFailed && task.error_message && (
-                          <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-[11px] text-rose-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                          <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-300 dark:border-rose-500/20 text-[11px] text-rose-800 dark:text-rose-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                             <div className="flex items-start gap-2">
-                              <AlertCircle className="w-3.5 h-3.5 shrink-0 text-rose-400 mt-0.5" />
+                              <AlertCircle className="w-3.5 h-3.5 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5" />
                               <div>
-                                <span className="font-medium text-rose-200">{task.error_message}</span>
-                                {(task.error_message.toLowerCase().includes('bot') || task.error_message.toLowerCase().includes('cloud') || task.error_message.toLowerCase().includes('sign in')) && (
-                                  <p className="text-[10px] text-rose-300/70 mt-0.5">
-                                    Cloud server IP restriction. To unlock direct downloads on your cloud host, add <strong>YTDL_PROXY</strong> in your Render Environment Variables.
-                                  </p>
-                                )}
+                                <span className="font-medium text-rose-900 dark:text-rose-200">{task.error_message}</span>
                               </div>
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
@@ -1619,7 +1609,7 @@ function VideoDownloaderContent() {
                                   href={task.url}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-300 font-medium text-xs flex items-center gap-1 transition"
+                                  className="px-2.5 py-1 rounded-lg bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-zinc-700 dark:text-zinc-300 font-medium text-xs flex items-center gap-1 transition"
                                 >
                                   <ExternalLink className="w-3 h-3" />
                                   <span>Open Link</span>
@@ -1640,8 +1630,8 @@ function VideoDownloaderContent() {
           <div className="space-y-6 animate-in fade-in duration-200">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--card-border)] pb-4">
               <div>
-                <h2 className="text-lg font-bold text-white tracking-tight flex items-center gap-2">
-                  <Clock className="w-5 h-5 text-blue-400" />
+                <h2 className="text-lg font-bold text-zinc-900 dark:text-white tracking-tight flex items-center gap-2">
+                  <Clock className="w-5 h-5 text-blue-500 dark:text-blue-400" />
                   <span>Download History</span>
                 </h2>
                 <p className="text-xs text-[var(--text-muted)]">
@@ -1657,13 +1647,13 @@ function VideoDownloaderContent() {
                     placeholder="Search history..."
                     value={searchFilter}
                     onChange={(e) => setSearchFilter(e.target.value)}
-                    className="w-48 h-8 pl-8 pr-2.5 rounded-lg bg-white/[0.04] border border-[var(--card-border)] text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500/50"
+                    className="w-48 h-8 pl-8 pr-2.5 rounded-lg bg-[var(--surface)] border border-[var(--card-border)] text-xs text-zinc-900 dark:text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500/50"
                   />
                 </div>
 
                 <button
                   onClick={() => handleBatch('clear_completed')}
-                  className="h-8 px-3 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-[var(--text-muted)] hover:text-zinc-200 border border-[var(--card-border)] text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="h-8 px-3 rounded-lg bg-[var(--surface)] hover:bg-zinc-100 dark:hover:bg-white/[0.08] text-[var(--text-muted)] hover:text-zinc-900 dark:hover:text-zinc-200 border border-[var(--card-border)] text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Clear History</span>
@@ -1860,8 +1850,8 @@ function VideoDownloaderContent() {
                 <Trash2 className="w-6 h-6" />
               </div>
               <div className="space-y-1">
-                <h3 className="text-base font-bold text-white">Confirm Permanent Deletion</h3>
-                <p className="text-xs text-zinc-300 leading-relaxed">
+                <h3 className="text-base font-bold text-zinc-900 dark:text-white">Confirm Permanent Deletion</h3>
+                <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
                   {deleteConfirmState.taskIds.length === 1
                     ? `Are you sure you want to permanently delete "${deleteConfirmState.title}" and its media file from your disk?`
                     : `Are you sure you want to permanently delete ${deleteConfirmState.taskIds.length} selected video files from your disk?`}

@@ -16,7 +16,7 @@ from app.core.config import settings
 from app.core.logging import logger
 from app.core.database import get_database
 from app.services.video.downloader import sanitize_media_url
-from app.services.sources.youtube import resolve_youtube_cookies, get_yt_js_runtimes
+from app.services.sources.youtube import resolve_youtube_cookies, get_yt_js_runtimes, get_yt_extractor_args
 
 FFMPEG_LOCATION = shutil.which("ffmpeg") or ("/opt/homebrew/bin/ffmpeg" if os.path.exists("/opt/homebrew/bin/ffmpeg") else "ffmpeg")
 
@@ -727,21 +727,13 @@ class DownloaderManager:
             "nopart": False,
             "buffersize": 32768,
             "js_runtimes": runtimes,
-            "extractor_args": {
-                "youtube": {
-                    "player_client": ["web", "tv_samsung", "android"] if runtimes else ["tv_samsung", "android"],
-                }
-            },
+            "extractor_args": get_yt_extractor_args(["mweb", "tv_samsung", "web", "android"] if runtimes else ["tv_samsung", "android"]),
         }
 
         cookie_path = resolve_youtube_cookies()
         if cookie_path:
             ydl_opts["cookiefile"] = cookie_path
-            ydl_opts["extractor_args"] = {
-                "youtube": {
-                    "player_client": ["tv_samsung", "android", "web"]
-                }
-            }
+            ydl_opts["extractor_args"] = get_yt_extractor_args(["tv_samsung", "mweb", "web", "android"])
 
         # Support proxy for cloud/datacenter bypass on Render (Residential proxy, Webshare, Smartproxy, SOCKS5)
         proxy_url = os.environ.get("YTDL_PROXY") or os.environ.get("HTTP_PROXY") or os.environ.get("HTTPS_PROXY")
@@ -963,12 +955,13 @@ class DownloaderManager:
                 if attempt < max_attempts - 1:
                     logger.warning(f"Download attempt {attempt + 1} encountered glitch ({err_msg[:80]}). Switching client for attempt {attempt + 2}...")
                     if attempt == 0:
-                        ydl_opts["extractor_args"] = {"youtube": {"player_client": ["tv_samsung"]}}
+                        ydl_opts["extractor_args"] = get_yt_extractor_args(["mweb", "web_safari"])
                     elif attempt == 1:
-                        ydl_opts["extractor_args"] = {"youtube": {"player_client": ["tv_samsung", "android"]}}
+                        ydl_opts["extractor_args"] = get_yt_extractor_args(["tv_samsung", "tv", "tv_simply"])
                     elif attempt == 2:
-                        ydl_opts["extractor_args"] = {"youtube": {"player_client": ["tv_samsung"]}}
-                        ydl_opts["format"] = "bestvideo+bestaudio/best"
+                        ydl_opts["extractor_args"] = get_yt_extractor_args(["android_vr", "ios", "android"])
+                        if ext not in ["mp3", "m4a"]:
+                            ydl_opts["format"] = f"{ydl_opts.get('format', '')}/bestvideo+bestaudio/best" if ydl_opts.get("format") else "bestvideo+bestaudio/best"
                     time.sleep(1.5)
                     continue
 

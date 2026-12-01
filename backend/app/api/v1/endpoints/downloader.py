@@ -593,18 +593,20 @@ async def debug_download(payload: StartDownloadRequest):
 @router.post("/probe-clients")
 async def probe_clients(payload: Dict[str, Any]):
     import yt_dlp
-    url = payload.get("url", "https://www.youtube.com/watch?v=e4B2DwSqEZg")
+    from app.services.sources.youtube import get_yt_js_runtimes, get_yt_extractor_args
+    url = payload.get("url", "https://www.youtube.com/watch?v=lH0sYax5Yg0")
+    runtimes = get_yt_js_runtimes()
     candidate_clients = [
-        ["tv_samsung"],
-        ["android"],
         ["mweb"],
+        ["web"],
+        ["tv_samsung"],
+        ["web_safari"],
+        ["android"],
         ["tv"],
         ["tv_simply"],
-        ["tv_downgraded"],
         ["web_embedded"],
         ["android_vr"],
         ["ios"],
-        ["web_creator"],
     ]
     results = {}
     for c in candidate_clients:
@@ -612,7 +614,8 @@ async def probe_clients(payload: Dict[str, Any]):
         opts = {
             "quiet": True,
             "no_warnings": True,
-            "extractor_args": {"youtube": {"player_client": c}},
+            "js_runtimes": runtimes,
+            "extractor_args": get_yt_extractor_args(c),
         }
         try:
             def _extract(opts_arg=opts):
